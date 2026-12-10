@@ -586,7 +586,7 @@ Windows Mail sprechen).
 |---|---|
 | ✉️ **Mail** | Alle IMAP-Ordner (Posteingang, Entwürfe, Gesendet, Spam, Papierkorb, eigene Ordner), neue Mails per **Push** (Ping, lange gehaltene Verbindung), gelesen/ungelesen, Fähnchen, löschen, verschieben, Anhänge, Ordner anlegen/umbenennen/löschen, Suche im Postfach |
 | 📤 **Senden** | Neue Mail, Antworten und Weiterleiten (SmartReply/SmartForward mit Zitat und Anhängen des Originals), Kopie in „Gesendet“ |
-| 📅 **Kalender** | Beidseitig mit dem N8-Kalender (CalDAV): Termine, ganztägige Termine, Serien (auch gelöschte Einzeltermine), Erinnerungen, Teilnehmer; **Einladungen annehmen/ablehnen** direkt im Handy |
+| 📅 **Kalender** | Beidseitig mit dem N8-Kalender (CalDAV): Termine, ganztägige Termine, Serien – auch gelöschte und **geänderte Einzeltermine** (verschoben, anderer Titel oder Ort; der Web-Client N8M zeigt sie an ihrem neuen Platz), Erinnerungen, Teilnehmer; **Einladungen annehmen/ablehnen** direkt im Handy |
 | 👤 **Kontakte** | Beidseitig mit dem N8-Adressbuch (CardDAV): Namen, Telefon, Mail, Adressen, Firma, Geburtstag, Notizen. Felder, die das Handy nicht kennt, bleiben erhalten |
 | 🔎 **Adressbuch** | Suche in der Benutzerliste des Servers (GAL) und Auflösen von Empfängern |
 | 🏖️ **Automatische Antworten** | Lesen und Setzen: an/aus/Zeitraum, intern, extern bekannt/unbekannt – dieselbe Einstellung wie im Web-Client N8M |
@@ -617,7 +617,6 @@ mit 🗑). Für **iPhone/iPad/Mac** gibt es fertige **Profile** zum Herunterlade
 ### Grenzen
 
 - **Freigegebene Postfächer** erscheinen noch nicht als eigene Ordner im Handy; *Senden als* geht.
-- **Geänderte Einzeltermine einer Serie**, die das Handy schickt, werden nicht übernommen (gelöschte schon).
 - **Fernlöschen** (Remote Wipe) gibt es nicht – *Sperren* trennt das Gerät sofort.
 
 ## 🧭 Exchange Web Services – EWS

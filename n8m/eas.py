@@ -538,7 +538,9 @@ class DavPim:
     def put(self, coll: str, href: Optional[str], text: str) -> Tuple[str, str]:
         self.dav.ensure(self.user)
         href = href or f"{uuid.uuid4()}.{'ics' if coll == 'calendar' else 'vcf'}"
-        s, h, out = self.dav.call("PUT", f"/{self.user}/{coll}/{urllib.parse.quote(href)}", self.user, text.encode("utf-8"),
+        if "/" in href or href.startswith("."):
+            raise EASError("bad href")
+        s, h, out = self.dav.call("PUT", f"/{self.user}/{coll}/{href}", self.user, text.encode("utf-8"),
                                   {"Content-Type": "text/calendar" if coll == "calendar" else "text/vcard"})
         if s not in (200, 201, 204):
             raise EASError(f"put {s}: {out[:200]!r}")
@@ -546,7 +548,9 @@ class DavPim:
         return href, etag
 
     def delete(self, coll: str, href: str) -> bool:
-        s, _, _ = self.dav.call("DELETE", f"/{self.user}/{coll}/{urllib.parse.quote(href)}", self.user)
+        if "/" in href or href.startswith("."):
+            return False
+        s, _, _ = self.dav.call("DELETE", f"/{self.user}/{coll}/{href}", self.user)
         return s in (200, 204)
 
 
@@ -1086,15 +1090,7 @@ def cal_text(app: Node, old: Optional[str], me: Tuple[str, str], zone: str) -> T
     en = TZ.parse_time(app.get("EndTime")) or (st + dt.timedelta(hours=1) if st else None)
     if st is None:
         raise EASError("no start")
-    if allday:
-        sd, ed = tzb.local_date(st), tzb.local_date(en)
-        if ed <= sd:
-            ed = sd + dt.timedelta(days=1)
-        times = [f"DTSTART;VALUE=DATE:{sd:%Y%m%d}", f"DTEND;VALUE=DATE:{ed:%Y%m%d}"]
-    else:
-        if en <= st:
-            en = st + dt.timedelta(minutes=30)
-        times = [f"DTSTART:{TZ.eas_compact(st)}", f"DTEND:{TZ.eas_compact(en)}"]
+    times = _cal_times(allday, st, en, tzb)
     now = TZ.eas_compact(dt.datetime.now(TZ.UTC))
     seq = 0
     if old:
@@ -1114,12 +1110,16 @@ def cal_text(app: Node, old: Optional[str], me: Tuple[str, str], zone: str) -> T
         if rr:
             lines.append(rr)
     exc = app.find("Calendar:Exceptions")
+    changed: List[Node] = []
     if exc is not None:
         for e in exc.findall("Calendar:Exception"):
+            t = TZ.parse_time(e.get("ExceptionStartTime"))
+            if not t:
+                continue
             if e.get("Deleted") == "1":
-                t = TZ.parse_time(e.get("ExceptionStartTime"))
-                if t:
-                    lines.append(f"EXDATE;VALUE=DATE:{tzb.local_date(t):%Y%m%d}" if allday else f"EXDATE:{TZ.eas_compact(t)}")
+                lines.append(f"EXDATE;VALUE=DATE:{tzb.local_date(t):%Y%m%d}" if allday else f"EXDATE:{TZ.eas_compact(t)}")
+            else:
+                changed.append(e)
     cats = app.find("Calendar:Categories")
     if cats is not None and cats.children:
         lines.append("CATEGORIES:" + ",".join(_esc(c.text or "") for c in cats.children if c.text))
@@ -1164,9 +1164,167 @@ def cal_text(app: Node, old: Optional[str], me: Tuple[str, str], zone: str) -> T
     from .dav import PRODID
     if not old:
         out = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:{PRODID}", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", f"UID:{uid}"]
-        out += lines + alarm + ["END:VEVENT", "END:VCALENDAR"]
+        out += lines + alarm + ["END:VEVENT"]
+        if rec is not None:
+            master = {"allday": allday, "start": st, "end": en, "lines": lines, "alarm": alarm}
+            for e in changed:
+                out += _cal_override(e, None, uid, master, tzb, seq)
+        out.append("END:VCALENDAR")
         return "\r\n".join(_fold(x) for x in out) + "\r\n", uid
-    return _merge(old, "VEVENT", managed, lines, alarm, master_only=True), uid
+    text = _merge(old, "VEVENT", managed, lines, alarm, master_only=True)
+    if rec is None or exc is not None:
+        # The phone sends the whole list of exceptions (or the event is no series any more): it replaces the old overrides.
+        text, olds = _split_overrides(text, zone)
+        blocks: List[str] = []
+        if rec is not None:
+            master = {"allday": allday, "start": st, "end": en, "lines": lines, "alarm": alarm}
+            for e in changed:
+                key = _rid_key_eas(TZ.parse_time(e.get("ExceptionStartTime")), allday, tzb)
+                blocks += _cal_override(e, olds.get(key), uid, master, tzb, seq)
+        if blocks:
+            src = _unfold(text)
+            end = max(i for i, x in enumerate(src) if x.upper() == "END:VCALENDAR")
+            text = "\r\n".join(_fold(x) for x in src[:end] + blocks + src[end:]) + "\r\n"
+    return text, uid
+
+
+def _cal_times(allday: bool, st: dt.datetime, en: dt.datetime, tzb) -> List[str]:
+    if allday:
+        sd, ed = tzb.local_date(st), tzb.local_date(en)
+        if ed <= sd:
+            ed = sd + dt.timedelta(days=1)
+        return [f"DTSTART;VALUE=DATE:{sd:%Y%m%d}", f"DTEND;VALUE=DATE:{ed:%Y%m%d}"]
+    if en <= st:
+        en = st + dt.timedelta(minutes=30)
+    return [f"DTSTART:{TZ.eas_compact(st)}", f"DTEND:{TZ.eas_compact(en)}"]
+
+
+def _rid_key_eas(t: Optional[dt.datetime], allday: bool, tzb) -> str:
+    """The key of an occurrence (its original start) as the phone names it in ExceptionStartTime."""
+    if t is None:
+        return ""
+    return tzb.local_date(t).strftime("%Y%m%d") if allday else TZ.eas_compact(t)
+
+
+def _rid_key_ics(line: str, zone: str) -> str:
+    """The same key from a RECURRENCE-ID line of the stored iCalendar (UTC, TZID or floating; date for all-day)."""
+    head, _, val = line.rpartition(":")
+    val = val.strip()
+    if re.fullmatch(r"\d{8}", val):
+        return val
+    try:
+        t = dt.datetime.strptime(val.rstrip("Zz"), "%Y%m%dT%H%M%S")
+    except ValueError:
+        return ""
+    if val[-1:] in ("Z", "z"):
+        return TZ.eas_compact(t.replace(tzinfo=TZ.UTC))
+    m = re.search(r"(?i);TZID=\"?([^\";:]+)", head)
+    return TZ.eas_compact(_aware(t, m.group(1) if m and _zone_ok(m.group(1)) else zone))
+
+
+def _zone_ok(name: str) -> bool:
+    try:
+        from zoneinfo import ZoneInfo
+        ZoneInfo(name)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _split_overrides(text: str, zone: str) -> Tuple[str, Dict[str, List[str]]]:
+    """Take the overrides (VEVENT with RECURRENCE-ID) out of <text>. Returns (rest, {occurrence key: unfolded lines})."""
+    out: List[str] = []
+    olds: Dict[str, List[str]] = {}
+    buf: Optional[List[str]] = None
+    depth = 0
+    for ln in _unfold(text):
+        up = ln.upper()
+        if buf is None:
+            if up == "BEGIN:VEVENT":
+                buf, depth = [ln], 0
+            else:
+                out.append(ln)
+            continue
+        buf.append(ln)
+        if up.startswith("BEGIN:"):
+            depth += 1
+        elif up.startswith("END:"):
+            if depth:
+                depth -= 1
+                continue
+            rid = next((x for x in buf[1:] if _pname(x) == "RECURRENCE-ID"), None)
+            if rid is None:
+                out += buf
+            else:
+                olds[_rid_key_ics(rid, zone)] = buf
+            buf = None
+    return "\r\n".join(_fold(x) for x in out) + "\r\n", olds
+
+
+# Properties of a changed occurrence that come from the phone; everything else of an old override (attendees, X-…) stays.
+OVR_MANAGED = {"DTSTART", "DTEND", "DURATION", "SUMMARY", "LOCATION", "TRANSP", "CLASS", "CATEGORIES", "DESCRIPTION",
+               "DTSTAMP", "SEQUENCE", "LAST-MODIFIED", "RECURRENCE-ID", "UID", "RRULE", "RDATE", "EXDATE"}
+
+
+def _cal_override(e: Node, old: Optional[List[str]], uid: str, master: Dict[str, Any], tzb, seq: int) -> List[str]:
+    """One changed occurrence of a series from the phone (Calendar:Exception) → a VEVENT with RECURRENCE-ID.
+    Fields the phone leaves out are taken from the series, like Exchange does."""
+    orig = TZ.parse_time(e.get("ExceptionStartTime"))
+    if orig is None:
+        return []
+    m_allday = master["allday"]
+    rid = f"RECURRENCE-ID;VALUE=DATE:{tzb.local_date(orig):%Y%m%d}" if m_allday else f"RECURRENCE-ID:{TZ.eas_compact(orig)}"
+    allday = (e.get("AllDayEvent") == "1") if e.find("Calendar:AllDayEvent") is not None else m_allday
+    st = TZ.parse_time(e.get("StartTime")) or orig
+    en = TZ.parse_time(e.get("EndTime")) or (st + max(master["end"] - master["start"], dt.timedelta(0)))
+    inherit = {"SUMMARY", "LOCATION", "TRANSP", "CLASS", "CATEGORIES", "DESCRIPTION"}
+    props: Dict[str, List[str]] = {}
+    for ln in master["lines"]:
+        if _pname(ln) in inherit:
+            props.setdefault(_pname(ln), []).append(ln)
+    if e.find("Calendar:Subject") is not None:
+        props["SUMMARY"] = [f"SUMMARY:{_esc(e.get('Subject'))}"]
+    if e.find("Calendar:Location") is not None:
+        props["LOCATION"] = [f"LOCATION:{_esc(e.get('Location'))}"] if e.get("Location") else []
+    if e.find("Calendar:BusyStatus") is not None:
+        props["TRANSP"] = ["TRANSP:TRANSPARENT"] if e.get("BusyStatus") == "0" else []
+    if e.find("Calendar:Sensitivity") is not None:
+        sens = e.get("Sensitivity")
+        props["CLASS"] = ["CLASS:" + ("PRIVATE" if sens == "2" else "CONFIDENTIAL")] if sens in ("2", "3") else []
+    cats = e.find("Calendar:Categories")
+    if cats is not None:
+        props["CATEGORIES"] = ["CATEGORIES:" + ",".join(_esc(c.text or "") for c in cats.children if c.text)] if cats.children else []
+    body = e.find("AirSyncBase:Body")
+    if body is not None or e.find("Calendar:Body") is not None:
+        text = body.get("Data") if body is not None else e.get("Calendar:Body")
+        if body is not None and body.get("Type") == "2":
+            from .webmail import _html_to_text
+            text = _html_to_text(text)
+        props["DESCRIPTION"] = [f"DESCRIPTION:{_esc(text[:20000])}"] if text.strip() else []
+    alarm = master["alarm"]
+    if e.find("Calendar:Reminder") is not None:
+        rem = e.get("Reminder")
+        alarm = ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{_esc(e.get('Subject') or 'Reminder')}", f"TRIGGER:-PT{int(rem)}M",
+                 "END:VALARM"] if rem.isdigit() else []
+    now = TZ.eas_compact(dt.datetime.now(TZ.UTC))
+    kept: List[str] = []
+    if old:
+        skip = 0
+        for ln in old[1:-1]:
+            up = ln.upper()
+            if skip:
+                skip += 1 if up.startswith("BEGIN:") else -1 if up.startswith("END:") else 0
+                continue
+            if up == "BEGIN:VALARM":
+                skip = 1
+                continue
+            if _pname(ln) not in OVR_MANAGED or up.startswith(("BEGIN:", "END:")):
+                kept.append(ln)
+    out = ["BEGIN:VEVENT", f"UID:{uid}", rid] + kept + _cal_times(allday, st, en, tzb)
+    out += [f"DTSTAMP:{now}", f"LAST-MODIFIED:{now}", f"SEQUENCE:{seq}"]
+    for k in ("SUMMARY", "LOCATION", "TRANSP", "CLASS", "CATEGORIES", "DESCRIPTION"):
+        out += props.get(k, [])
+    return out + alarm + ["END:VEVENT"]
 
 
 def _merge(old: str, comp: str, managed: set, lines: List[str], nested: List[str], master_only: bool = False) -> str:
