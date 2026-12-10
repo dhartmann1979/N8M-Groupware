@@ -1,0 +1,72 @@
+# GitHub-Release mit dem ausführlichen Text aus CHANGELOG.md und den Paketen für jede Version.
+#
+# Läuft, wenn sich n8m/__init__.py oder CHANGELOG.md auf main ändern (oder von Hand):
+# - noch kein Release für die Version aus n8m/__init__.py -> Tag vX.Y.Z auf diesem Commit + Release
+# - Release gibt es schon                                 -> Text aus CHANGELOG.md auffrischen
+# Pakete: DEB, RPM, Arch für amd64 und arm64 (nfpm) und das TAR.GZ – die N8-Paketquelle des Portals holt sie stündlich ab.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [n8m/__init__.py, CHANGELOG.md, packaging/**, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NFPM_VERSION: '2.43.0'
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version und Release-Text
+        id: v
+        run: |
+          python3 - <<'PY'
+          import os, re
+          init = open("n8m/__init__.py", encoding="utf-8").read()
+          version = re.search(r'__version__\s*=\s*"([^"]+)"', init).group(1)
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          heads = list(re.finditer(r"^##\s*\[?v?(\d+\.\d+\.\d+)\]?\s*(?:[-–—]\s*(\S+))?.*$", text, re.M))
+          for i, h in enumerate(heads):
+              if h.group(1) == version:
+                  end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+                  notes, date = text[h.end():end].strip(), h.group(2) or ""
+                  break
+          else:
+              raise SystemExit(f"CHANGELOG.md hat keinen Abschnitt für {version}")
+          open("notes.md", "w", encoding="utf-8").write(notes + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"version={version}\ntitle=N8M-Groupware v{version}{' – ' + date if date else ''}\n")
+          PY
+      - name: Pakete bauen (DEB, RPM, Arch für amd64/arm64, TAR.GZ)
+        run: |
+          curl -sSfL -o /tmp/nfpm.deb "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_amd64.deb"
+          sudo dpkg -i /tmp/nfpm.deb
+          packaging/build-packages.sh "${{ steps.v.outputs.version }}" pakete
+          # Probe: Programm, Dienst, Installer und Paket-Kennzeichen sind drin, Architektur stimmt
+          grep -q './opt/n8m-groupware/n8m/app.py' <(dpkg-deb -c pakete/*_amd64.deb)
+          grep -q './opt/n8m-groupware/systemd/n8m.service' <(dpkg-deb -c pakete/*_amd64.deb)
+          grep -q './opt/n8m-groupware/.n8-paket' <(dpkg-deb -c pakete/*_amd64.deb)
+          test "$(dpkg-deb -f pakete/*_arm64.deb Architecture)" = arm64
+          (cd pakete && sha256sum * > SHA256SUMS)
+      - name: Release anlegen oder auffrischen, Pakete hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.v.outputs.version }}
+          TITLE: ${{ steps.v.outputs.title }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file notes.md
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md --latest
+          fi
+          gh release upload "$TAG" pakete/* --clobber

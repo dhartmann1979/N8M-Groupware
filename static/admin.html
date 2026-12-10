@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1224">
+    <title>N8M-Groupware · Admin-Center</title>
+    <link rel="icon" href="/favicon.ico?v={{V}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/n8logos/icons/n8m/favicon-32.png?v={{V}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/n8logos/icons/n8m/favicon-16.png?v={{V}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/n8logos/icons/n8m/apple-touch-icon.png?v={{V}}">
+    <link rel="manifest" href="/n8m.webmanifest">
+    <link rel="stylesheet" href="/static/app.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-theme.css?v={{V}}">
+    <script src="/static/n8-theme.js?v={{V}}"></script>
+    <link rel="stylesheet" href="/static/extras.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-light.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-header.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-kit.css?v={{V}}">
+    <link rel="stylesheet" href="/static/mail.css?v={{V}}">
+    <script src="/static/n8-kit.js?v={{V}}"></script>
+    <script src="/static/act.js?v={{V}}"></script>
+    <script src="/static/n8-auth.js?v={{V}}"></script>
+    <script src="/static/n8-legal.js?v={{V}}"></script>
+    <script src="/static/i18n-app.js?v={{V}}"></script>
+</head>
+<!-- ⚙️ N8M-Groupware – Admin-Center: mail server, mailboxes, users, security, domains, system. Same N8 header and N8 Kit views
+     as every N8 system; the mail panes are those of the N8-Portal (mail-admin.js), admin.js brings the frame and the rest. -->
+<body data-app="n8m-admin">
+<div class="container">
+    <div class="n8-topbar">
+    <header>
+        <div class="brand">
+            <img src="/static/n8logos/groupware.svg?v={{V}}" alt="N8M-Groupware">
+            <div>
+                <h1 id="title" translate="no">N8M-Groupware</h1>
+                <div class="sub" id="subtitle">Admin-Center</div>
+            </div>
+        </div>
+        <nav class="tabs" id="mainTabs">
+            <a class="tab-link" href="/n8m">✉️ N8M</a>
+            <button data-tab="admin" id="tabAdminBtn" class="active n8-menu-admin">⚙️ Admin-Center</button>
+        </nav>
+        <div class="chips"><span id="userArea"></span></div>
+    </header>
+    <div class="n8-strip" id="statusStrip" role="status">
+        <span class="n8-ss" id="chipMail">Mailserver</span>
+        <span class="n8-ss" id="chipBoxes">Postfächer</span>
+        <span class="n8-ss" id="chipDevices">Geräte</span>
+        <span class="n8-sp"></span>
+        <span class="n8-ss" id="chipVersion" translate="no">N8M-Groupware</span>
+    </div>
+    </div><!-- /n8-topbar -->
+    <div class="n8-ticker-host" id="n8Ticker"></div>
+    <div class="n8-upd" id="updateBanner" hidden></div>
+    <div class="banner warn hidden" id="setupBanner">
+        <span>🧭 <b>Noch kein Superadmin.</b> Die Installation auf dem Server abschließen: <code>sudo ./scripts/install.sh</code> – oder einen anlegen mit <code>sudo n8m set-superadmin NAME</code>.</span>
+    </div>
+    <div class="banner warn hidden" id="dbcryptBanner"></div>
+    <div id="legalBanner" hidden></div>
+
+    <section id="tab-admin">
+        <div class="n8-admin">
+        <nav id="adminNav" aria-label="Admin"></nav>
+        <div class="n8-admin-main">
+        <div id="admin-home"></div>
+        <div id="admin-settings" class="hidden"></div>
+        <div id="admin-system" class="hidden"></div>
+        <div id="admin-import" class="hidden"></div>
+        <div id="admin-logs" class="hidden"></div>
+        <div id="admin-sys" class="hidden"></div>
+        <div id="admin-mailsrv" class="hidden"></div>
+        <div id="admin-mailboxes" class="hidden"></div>
+        <div id="admin-mailshared" class="hidden"></div>
+        <div id="admin-maileas" class="hidden"></div>
+        <div id="admin-maildmarc" class="hidden"></div>
+        <div id="admin-maildns" class="hidden"></div>
+        <div id="admin-maildomains" class="hidden"></div>
+        <div id="admin-dbcrypt" class="hidden"></div>
+        <div id="admin-legal" class="hidden"></div>
+        <div id="admin-mfa" class="hidden"></div>
+        <div id="admin-emergency" class="hidden"></div>
+        <div id="admin-portal" class="hidden"></div>
+        </div></div>
+    </section>
+
+    <footer class="site-footer" id="siteFooter">
+        <span>© <span id="footerYear"></span> Die N8schicht</span><span class="ft-sep">·</span>
+        <span id="ver" title="Installierte Version" translate="no">N8M-Groupware</span>
+    </footer>
+</div>
+<div id="modalRoot"></div>
+<script src="/static/admin.js?v={{V}}"></script>
+<script src="/static/dbcrypt.js?v={{V}}"></script>
+<script src="/static/mail-admin.js?v={{V}}"></script>
+<script src="/static/admin-mfa.js?v={{V}}"></script>
+<script src="/static/account-security.js?v={{V}}"></script>
+<script src="/static/admin-boot.js?v={{V}}"></script>
+</body>
+</html>

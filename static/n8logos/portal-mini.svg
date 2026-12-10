@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="N8 Portal">
+  <!-- N8schicht logo set: portal, mini badge (tools/n8logos/make.py) -->
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14204a"/><stop offset="0.55" stop-color="#0c1230"/><stop offset="1" stop-color="#251055"/></linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff375f"/><stop offset="1" stop-color="#bf5af2"/></linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+    <clipPath id="b"><rect width="128" height="128" rx="30"/></clipPath></defs>
+  <rect width="128" height="128" rx="30" fill="url(#sky)"/>
+  <g clip-path="url(#b)"><rect y="114" width="128" height="14" fill="url(#pill)"/></g>
+  <path d="M24 14 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22z" fill="url(#moon)"/>
+  <g transform="translate(68 62) scale(0.62)"><rect x="-58" y="-56" width="104" height="116" rx="12" fill="#f2f6ff" stroke="#c9dcff" stroke-width="4"/>
+      <rect x="-44" y="-42" width="76" height="22" rx="4" fill="#ff375f"/>
+      <g stroke="#5a6b96" stroke-width="7" stroke-linecap="round"><line x1="-44" y1="-6" x2="32" y2="-6"/><line x1="-44" y1="12" x2="32" y2="12"/><line x1="-44" y1="30" x2="10" y2="30"/></g>
+      <rect x="46" y="-30" width="20" height="90" rx="8" fill="#9fb7e8"/></g>
+</svg>

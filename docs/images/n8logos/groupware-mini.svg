@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="N8M-Groupware">
+  <!-- N8schicht logo set: groupware, mini badge (tools/n8logos/make.py) -->
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14204a"/><stop offset="0.55" stop-color="#0c1230"/><stop offset="1" stop-color="#251055"/></linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f6cbd"/><stop offset="1" stop-color="#64d2ff"/></linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+    <clipPath id="b"><rect width="128" height="128" rx="30"/></clipPath></defs>
+  <rect width="128" height="128" rx="30" fill="url(#sky)"/>
+  <g clip-path="url(#b)"><rect y="114" width="128" height="14" fill="url(#pill)"/></g>
+  <path d="M24 14 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22z" fill="url(#moon)"/>
+  <g transform="translate(68 62) scale(0.62)"><rect x="-6" y="-64" width="72" height="76" rx="11" fill="#f2f6ff" stroke="#c9dcff" stroke-width="4"/>
+      <path d="M-6 -48 a11 11 0 0 1 11 -16 h50 a11 11 0 0 1 11 11 v13 h-72z" fill="#0f6cbd"/>
+      <g fill="#0f6cbd"><rect x="5" y="-26" width="12" height="10" rx="2"/><rect x="24" y="-26" width="12" height="10" rx="2"/><rect x="43" y="-26" width="12" height="10" rx="2" opacity="0.45"/>
+        <rect x="5" y="-10" width="12" height="10" rx="2" opacity="0.45"/><rect x="24" y="-10" width="12" height="10" rx="2" fill="#ff453a"/></g>
+      <rect x="-68" y="-22" width="98" height="70" rx="12" fill="#64d2ff" stroke="#c9dcff" stroke-width="5"/>
+      <path d="M-61 -14 L-19 18 L23 -14" fill="none" stroke="#0c1230" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="46" cy="40" r="24" fill="#30d158" stroke="#c9dcff" stroke-width="4"/>
+      <circle cx="46" cy="32" r="8" fill="#ffffff"/><path d="M32 54 a14 12 0 0 1 28 0z" fill="#ffffff"/></g>
+</svg>

@@ -1,0 +1,97 @@
+/*
+ * N8 Header 2 – shared by the N8schicht dashboards (HBlink4-FreeRadioID, ADN FRN Server, N8-HotSpot).
+ * The same file is in every repository; change it in one, copy it to the others.
+ *
+ *   <div class="n8-topbar">
+ *     <header> logo/title | menu (… ⚙️ Admin after login) | links + 🔐 Login / user + ⏻, far right </header>
+ *     <div class="n8-strip"> <span class="n8-ss ok">Live data</span> … <span class="n8-sp"></span> … </div>
+ *   </div>
+ *
+ * One menu in the header, the status of the services in a slim strip under it
+ * (lower than the menu, attached to the header). Status items: .n8-ss + ok | warn | bad | info | idle.
+ *
+ * 📰 News ticker (N8Kit.ticker, N8 Kit 1.7.0): a slim bar right under .n8-topbar over the whole width, with a little room to
+ * the header and to the page – the newest headlines of the portal.
+ */
+.n8-topbar { position: sticky; top: 10px; z-index: 50; margin-bottom: 18px; }
+.n8-topbar > header { position: relative !important; top: auto !important; margin-bottom: 0 !important; z-index: 2; }
+
+.n8-strip { display: flex; align-items: center; gap: 4px 16px; margin: -1px 24px 0; padding: 0 14px; height: 22px;
+            font-size: 11.5px; font-weight: 600; line-height: 22px; color: var(--text-dim, rgba(235, 240, 250, .62));
+            border-radius: 0 0 14px 14px; position: relative; z-index: 1; white-space: nowrap;
+            background: rgba(12, 17, 34, 0.72); border: 1px solid var(--glass-border, rgba(255, 255, 255, .12)); border-top: 0;
+            -webkit-backdrop-filter: var(--glass-blur, blur(22px)); backdrop-filter: var(--glass-blur, blur(22px));
+            overflow-x: auto; scrollbar-width: none; }
+.n8-strip::-webkit-scrollbar { display: none; }
+.n8-ss { display: inline-flex; align-items: center; gap: 0; border: 0; background: none; padding: 0; color: inherit; font: inherit; }
+.n8-ss::before { content: ''; flex: none; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
+                 background: #8e8e93; box-shadow: 0 0 5px rgba(142, 142, 147, .6); }
+.n8-ss.ok::before { background: #30d158; box-shadow: 0 0 6px rgba(48, 209, 88, .8); }
+.n8-ss.warn::before { background: #ffd60a; box-shadow: 0 0 6px rgba(255, 214, 10, .7); }
+.n8-ss.bad::before { background: #ff453a; box-shadow: 0 0 6px rgba(255, 69, 58, .8); animation: n8-pulse 2s ease-in-out infinite; }
+.n8-ss.info::before { background: #0a84ff; box-shadow: 0 0 6px rgba(10, 132, 255, .8); }
+.n8-ss.plain::before { display: none; }
+.n8-ss.ok, .n8-ss.bad { color: var(--text, #f5f7fb); }
+.n8-ss b { color: var(--accent, #5ac8fa); }
+button.n8-ss { cursor: pointer; }
+button.n8-ss:hover { color: var(--text, #f5f7fb); }
+.n8-sp { flex: 1 1 auto; }
+@keyframes n8-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* logged in: who am I (click = my account) and log out – no drop-down */
+.n8-user { display: inline-flex; align-items: center; gap: 4px; }
+.n8-user .n8-logout { padding-left: 10px !important; padding-right: 10px !important; }
+.n8-user .n8-logout:hover { background: rgba(255, 69, 58, .22) !important; border-color: rgba(255, 69, 58, .5) !important; }
+.n8-menu-admin { border: 1px dashed rgba(var(--accent-rgb, 90, 200, 250), .45) !important; }
+
+html[data-theme-mode=light] .n8-strip { background: rgba(255, 255, 255, .78); }
+@media (max-width: 1280px) { .n8-user .u-name { display: none; } }
+@media (max-width: 600px) {
+    .n8-topbar { top: 6px; margin-bottom: 10px; }
+    .n8-strip { margin: -1px 12px 0; padding: 0 10px; gap: 4px 12px; height: 20px; line-height: 20px; font-size: 10.5px; }
+    .n8-strip .n8-long { display: none; }
+}
+
+/* 📰 news ticker (N8 Kit 1.7.0) */
+.n8-ticker { display: flex; align-items: stretch; height: 36px; margin: -6px 0 18px; border-radius: 12px; overflow: hidden;
+             font-size: 13px; line-height: 36px; color: var(--text, #f5f7fb);
+             background: rgba(12, 17, 34, .58); border: 1px solid var(--glass-border, rgba(255, 255, 255, .12));
+             -webkit-backdrop-filter: var(--glass-blur, blur(22px)); backdrop-filter: var(--glass-blur, blur(22px)); }
+.n8-ticker[hidden] { display: none; }
+.n8-ticker a { text-decoration: none; }
+.n8-tk-label { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px 0 13px; font-size: 11.5px; font-weight: 750;
+               letter-spacing: .1em; text-transform: uppercase; color: var(--accent, #5ac8fa) !important;
+               background: var(--theme-accent-soft, rgba(90, 200, 250, .12)); border-right: 1px solid var(--glass-border, rgba(255, 255, 255, .12)); }
+.n8-tk-view { flex: 1 1 auto; min-width: 0; overflow: hidden; position: relative;
+              -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.n8-tk-track { display: flex; width: max-content; animation: n8-tk var(--n8-tk-dur, 60s) linear infinite; will-change: transform; }
+.n8-ticker:hover .n8-tk-track, .n8-ticker:focus-within .n8-tk-track { animation-play-state: paused; }
+.n8-tk-run { display: flex; align-items: center; padding-left: 18px; }
+.n8-tk-item { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; color: var(--text, #f5f7fb) !important; opacity: .88;
+              border-radius: 6px; padding: 0 4px; transition: opacity .15s ease, color .15s ease; }
+.n8-tk-item:hover, .n8-tk-item:focus-visible { opacity: 1; color: var(--accent, #5ac8fa) !important; outline: none; }
+.n8-tk-item:focus-visible { box-shadow: inset 0 0 0 1px var(--accent, #5ac8fa); }
+.n8-tk-ic { font-size: 13px; }
+.n8-tk-d { font-family: var(--n8-mono, ui-monospace, monospace); font-size: 11.5px; color: var(--text-dim, rgba(235, 240, 250, .62)); }
+.n8-tk-t { font-weight: 600; }
+.n8-tk-item.imp .n8-tk-t { color: #ffc66b; }
+.n8-tk-sep { flex: none; width: 4px; height: 4px; margin: 0 18px; border-radius: 50%; background: var(--text-dim, rgba(235, 240, 250, .5)); opacity: .55; }
+.n8-tk-all { flex: none; padding: 0 14px; font-size: 12px; font-weight: 650; color: var(--text-dim, rgba(235, 240, 250, .62)) !important;
+             border-left: 1px solid var(--glass-border, rgba(255, 255, 255, .12)); }
+.n8-tk-all:hover { color: var(--text, #f5f7fb) !important; }
+.n8-ticker.still .n8-tk-track { animation: none; }
+.n8-ticker.still .n8-tk-run + .n8-tk-run, .n8-ticker.still .n8-tk-run > .n8-tk-sep:last-child { display: none; }
+@keyframes n8-tk { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+    .n8-tk-track { animation: none; }
+    .n8-tk-view { overflow-x: auto; scrollbar-width: none; }
+    .n8-tk-run + .n8-tk-run { display: none; }
+}
+html[data-theme-mode=light] .n8-ticker { background: rgba(255, 255, 255, .8); }
+html[data-theme-mode=light] .n8-tk-item.imp .n8-tk-t { color: #b25d00; }
+@media (max-width: 600px) {
+    .n8-ticker { height: 32px; line-height: 32px; margin: -2px 0 12px; font-size: 12.5px; border-radius: 10px; }
+    .n8-tk-lt, .n8-tk-all, .n8-tk-d { display: none; }
+    .n8-tk-label { padding: 0 10px; }
+}

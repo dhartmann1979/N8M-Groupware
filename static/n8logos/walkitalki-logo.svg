@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="N8 WalkiTalki">
+  <!-- N8schicht logo set: walkitalki, wide (tools/n8logos/make.py) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14204a"/><stop offset="0.55" stop-color="#0c1230"/><stop offset="1" stop-color="#251055"/></linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.28" r="0.6"><stop offset="0" stop-color="#ffd60a" stop-opacity="0.16"/><stop offset="1" stop-color="#ffd60a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#0a84ff"/></linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9dcff"/></linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#30d158"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+    <mask id="crescent"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#fff"/><circle cx="186" cy="118" r="70" fill="#000"/></mask>
+    <clipPath id="badge"><rect x="0" y="0" width="1200" height="360" rx="72"/></clipPath>
+  </defs>
+  <rect width="1200" height="360" rx="72" fill="url(#sky)"/>
+  <g clip-path="url(#badge)"><circle cx="160" cy="120" r="300" fill="url(#glow)"/>
+    <g fill="#ffffff"><circle cx="520" cy="60" r="3" opacity="0.9"/><circle cx="760" cy="40" r="2.2" opacity="0.7"/><circle cx="1020" cy="70" r="2.6" opacity="0.8"/>
+      <circle cx="1150" cy="300" r="2" opacity="0.6"/><circle cx="640" cy="320" r="1.8" opacity="0.5"/><path d="M940 30 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" opacity="0.95"/></g>
+    <path d="M0 330 Q600 290 1200 330 L1200 360 L0 360z" fill="#070a1c" opacity="0.55"/></g>
+  <g transform="translate(14 8) scale(0.62)"><circle cx="142" cy="146" r="78" fill="url(#moon)" mask="url(#crescent)"/></g>
+  <text x="214" y="270" text-anchor="middle" font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="170" letter-spacing="-8" fill="url(#txt)">N<tspan fill="url(#moon)">8</tspan></text>
+  <g transform="translate(404 198) scale(1.0)"><path d="M-18 -40 L-18 -82" stroke="#9fb7e8" stroke-width="9" stroke-linecap="round"/>
+      <rect x="-36" y="-44" width="72" height="112" rx="14" fill="#1f2a5a" stroke="#c9dcff" stroke-width="5"/>
+      <rect x="-24" y="-30" width="48" height="26" rx="5" fill="#30d158"/>
+      <g fill="#5a6b96"><circle cx="-12" cy="14" r="5"/><circle cx="0" cy="14" r="5"/><circle cx="12" cy="14" r="5"/><circle cx="-12" cy="28" r="5"/><circle cx="0" cy="28" r="5"/><circle cx="12" cy="28" r="5"/></g>
+      <rect x="-24" y="42" width="48" height="12" rx="6" fill="#ff9f0a"/></g>
+  <line x1="480" y1="70" x2="480" y2="290" stroke="#c9dcff" stroke-opacity="0.25" stroke-width="3"/>
+  <text x="520" y="176" font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="78" letter-spacing="-1" fill="url(#txt)" textLength="560" lengthAdjust="spacingAndGlyphs">N8 WalkiTalki</text>
+  <text x="522" y="232" font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="600" font-size="34" fill="#c9dcff" opacity="0.85">Funkgerät in der Tasche</text>
+  <g transform="translate(-256 0)"><rect x="895" y="262" width="290" height="48" rx="24" fill="url(#pill)" opacity="0.95"/><text x="1040" y="295" text-anchor="middle" font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="27" letter-spacing="5" fill="#ffffff">WALKITALKI</text></g>
+  <g transform="translate(1128 74) scale(0.5)"><g fill="none" stroke="url(#wave)" stroke-width="11" stroke-linecap="round"><path d="M-30 -30 A42 42 0 0 0 -30 30"/><path d="M30 -30 A42 42 0 0 1 30 30"/>
+      <path d="M-52 -52 A74 74 0 0 0 -52 52" opacity="0.65"/><path d="M52 -52 A74 74 0 0 1 52 52" opacity="0.65"/></g>
+    <circle r="12" fill="#5ac8fa"/><path d="M0 10 L-18 70 M0 10 L18 70 M-11 44 L11 44" stroke="#9fb7e8" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+</svg>

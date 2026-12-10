@@ -1,0 +1,84 @@
+{
+ "set": "N8schicht",
+ "version": 1,
+ "systems": [
+  {
+   "id": "n8schicht",
+   "title": "Die N8schicht",
+   "tagline": "Amateurfunk · FRN · DMR · APRS",
+   "pill": "N8SCHICHT"
+  },
+  {
+   "id": "frn",
+   "title": "ADN-FRN-Server",
+   "tagline": "Auf der NachtSchicht · FRN",
+   "pill": "FRN"
+  },
+  {
+   "id": "hblink4",
+   "title": "HBlink4 DMR",
+   "tagline": "DMR-Server · FreeRadioID",
+   "pill": "DMR"
+  },
+  {
+   "id": "crosslink",
+   "title": "N8 Crosslink",
+   "tagline": "FRN · DMR · Zello",
+   "pill": "CROSSLINK"
+  },
+  {
+   "id": "hotspot",
+   "title": "N8 Hotspot",
+   "tagline": "MMDVM · DMR-Hotspot",
+   "pill": "HOTSPOT"
+  },
+  {
+   "id": "gateway",
+   "title": "N8 Gateway",
+   "tagline": "Gateway · Bridges",
+   "pill": "GATEWAY"
+  },
+  {
+   "id": "mail",
+   "title": "N8 Mail",
+   "tagline": "Mail · Kalender · Kontakte",
+   "pill": "MAIL"
+  },
+  {
+   "id": "groupware",
+   "title": "N8M-Groupware",
+   "tagline": "Mail · Kalender · Kontakte · Exchange",
+   "pill": "GROUPWARE"
+  },
+  {
+   "id": "portal",
+   "title": "N8 Portal",
+   "tagline": "News · Live · Widgets",
+   "pill": "PORTAL"
+  },
+  {
+   "id": "client",
+   "title": "N8 Client",
+   "tagline": "FRN-Client für PC und Handy",
+   "pill": "CLIENT"
+  },
+  {
+   "id": "walkitalki",
+   "title": "N8 WalkiTalki",
+   "tagline": "Funkgerät in der Tasche",
+   "pill": "WALKITALKI"
+  },
+  {
+   "id": "aprs",
+   "title": "N8 APRS",
+   "tagline": "APRS-Karte · Server · Uplink",
+   "pill": "APRS"
+  },
+  {
+   "id": "stats",
+   "title": "N8 Statistik",
+   "tagline": "Wer · wann · wie lange",
+   "pill": "STATS"
+  }
+ ]
+}

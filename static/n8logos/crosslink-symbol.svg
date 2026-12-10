@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -90 160 170" role="img" aria-label="N8 Crosslink">
+  <!-- N8schicht logo set: crosslink, symbol only (tools/n8logos/make.py) -->
+  <defs><linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs>
+  <g stroke="#9fb7e8" stroke-width="7" stroke-linecap="round" opacity="0.9">
+      <line x1="0" y1="-44" x2="-40" y2="26"/><line x1="0" y1="-44" x2="40" y2="26"/><line x1="-40" y1="26" x2="40" y2="26"/></g>
+      <circle cx="0" cy="-44" r="17" fill="#0a84ff" stroke="#c9dcff" stroke-width="4"/>
+      <circle cx="-40" cy="26" r="17" fill="#30d158" stroke="#c9dcff" stroke-width="4"/>
+      <circle cx="40" cy="26" r="17" fill="#ff9f0a" stroke="#c9dcff" stroke-width="4"/>
+</svg>

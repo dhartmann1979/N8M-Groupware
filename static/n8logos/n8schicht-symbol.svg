@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -90 160 170" role="img" aria-label="Die N8schicht">
+  <!-- N8schicht logo set: n8schicht, symbol only (tools/n8logos/make.py) -->
+  <defs><linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs>
+  <path d="M-10 -62 l7 19 19 7 -19 7 -7 19 -7 -19 -19 -7 19 -7z" fill="#ffd60a"/>
+      <circle cx="10" cy="22" r="44" fill="#5ac8fa" opacity="0.25"/><circle cx="10" cy="22" r="30" fill="#0a84ff"/>
+      <path d="M-14 22 L34 22 M10 -2 L10 46" stroke="#c9dcff" stroke-width="6" stroke-linecap="round"/>
+</svg>

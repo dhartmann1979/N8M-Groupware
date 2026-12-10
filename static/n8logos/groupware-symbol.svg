@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -90 160 170" role="img" aria-label="N8M-Groupware">
+  <!-- N8schicht logo set: groupware, symbol only (tools/n8logos/make.py) -->
+  <defs><linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f6cbd"/><stop offset="1" stop-color="#64d2ff"/></linearGradient></defs>
+  <rect x="-6" y="-64" width="72" height="76" rx="11" fill="#f2f6ff" stroke="#c9dcff" stroke-width="4"/>
+      <path d="M-6 -48 a11 11 0 0 1 11 -16 h50 a11 11 0 0 1 11 11 v13 h-72z" fill="#0f6cbd"/>
+      <g fill="#0f6cbd"><rect x="5" y="-26" width="12" height="10" rx="2"/><rect x="24" y="-26" width="12" height="10" rx="2"/><rect x="43" y="-26" width="12" height="10" rx="2" opacity="0.45"/>
+        <rect x="5" y="-10" width="12" height="10" rx="2" opacity="0.45"/><rect x="24" y="-10" width="12" height="10" rx="2" fill="#ff453a"/></g>
+      <rect x="-68" y="-22" width="98" height="70" rx="12" fill="#64d2ff" stroke="#c9dcff" stroke-width="5"/>
+      <path d="M-61 -14 L-19 18 L23 -14" fill="none" stroke="#0c1230" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="46" cy="40" r="24" fill="#30d158" stroke="#c9dcff" stroke-width="4"/>
+      <circle cx="46" cy="32" r="8" fill="#ffffff"/><path d="M32 54 a14 12 0 0 1 28 0z" fill="#ffffff"/>
+</svg>

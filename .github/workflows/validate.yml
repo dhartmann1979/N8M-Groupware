@@ -1,0 +1,28 @@
+name: Prüfen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Shell-Syntax
+        run: bash -n scripts/install.sh scripts/update.sh scripts/n8-admin.sh packaging/build-packages.sh packaging/paket/*.sh
+      - name: Python-Syntax
+        run: python -m compileall -q n8m tests
+      - name: JavaScript-Syntax
+        run: for f in static/*.js; do node --check "$f"; done
+      - name: Abhängigkeiten
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest httpx
+      - name: Tests
+        run: pytest -q

@@ -1,0 +1,51 @@
+# N8M-Groupware – Linux-Pakete (DEB, RPM, Arch) mit nfpm (goreleaser/nfpm).
+# Aufruf über packaging/build-packages.sh (lokal und in GitHub Actions), nicht direkt.
+#   N8_VERSION  Version (z. B. 1.0.0)
+#   N8_TREE     vorbereiteter Programmordner (n8m/, static/, scripts/, systemd/, requirements.txt)
+#   N8_ARCH     amd64 oder arm64 (nfpm schreibt daraus x86_64/aarch64 für RPM und Arch)
+name: n8m-groupware
+arch: ${N8_ARCH}
+platform: linux
+version: ${N8_VERSION}
+release: 1
+section: mail
+priority: optional
+maintainer: Die N8schicht <pakete@auf-der-nachtschicht.de>
+vendor: Die N8schicht
+homepage: https://github.com/dhartmann1979/n8m-groupware
+license: GPL-3.0-or-later
+description: |-
+  Mail, Kalender und Kontakte als eigener Server – Die N8schicht.
+  Web-Client N8M im Stil von Outlook im Web, Exchange ActiveSync, EWS, Autodiscover, CalDAV/CardDAV,
+  Freigaben, Regeln, Abwesenheit, 2FA und Passkeys. Den Mailserver (Postfix, Dovecot, Rspamd) richtet
+  ein Knopf im Admin-Center ein. Nach der Installation: sudo n8m set-superadmin NAME
+
+depends: [python3, sudo, curl, ca-certificates, certbot]
+overrides:
+  deb:
+    depends: [python3, python3-venv, python3-pip, sudo, curl, ca-certificates, certbot]
+  rpm:
+    depends: [python3, python3-pip, sudo, curl, ca-certificates, certbot]
+  archlinux:
+    depends: [python, python-pip, sudo, curl, ca-certificates, certbot]
+
+contents:
+  - src: ${N8_TREE}
+    dst: /opt/n8m-groupware
+    type: tree
+  # Kennzeichen „über die Paketverwaltung installiert“ – „Update jetzt“ im Admin-Center verweist dann auf apt/dnf/pacman
+  - src: packaging/paket/deb
+    dst: /opt/n8m-groupware/.n8-paket
+    packager: deb
+  - src: packaging/paket/rpm
+    dst: /opt/n8m-groupware/.n8-paket
+    packager: rpm
+  - src: packaging/paket/arch
+    dst: /opt/n8m-groupware/.n8-paket
+    packager: archlinux
+  - src: LICENSE
+    dst: /usr/share/licenses/n8m-groupware/LICENSE
+
+scripts:
+  postinstall: packaging/paket/postinstall.sh
+  preremove: packaging/paket/preremove.sh

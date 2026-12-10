@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b3a6e">
+    <meta name="apple-mobile-web-app-title" content="N8M">
+    <title>N8M · N8-Mail</title>
+    <link rel="icon" href="/static/n8logos/icons/n8m/favicon.ico?v={{V}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/n8logos/icons/n8m/favicon-32.png?v={{V}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/n8logos/icons/n8m/favicon-16.png?v={{V}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/n8logos/icons/n8m/apple-touch-icon.png?v={{V}}">
+    <link rel="manifest" href="/n8m.webmanifest">
+    <link rel="stylesheet" href="/static/app.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-theme.css?v={{V}}">
+    <script src="/static/n8-theme.js?v={{V}}"></script>
+    <link rel="stylesheet" href="/static/extras.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-light.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8-kit.css?v={{V}}">
+    <link rel="stylesheet" href="/static/mail.css?v={{V}}">
+    <link rel="stylesheet" href="/static/n8m.css?v={{V}}">
+    <script src="/static/n8-kit.js?v={{V}}"></script>
+    <script src="/static/act.js?v={{V}}"></script>
+    <script src="/static/n8-auth.js?v={{V}}"></script>
+    <script src="/static/i18n-app.js?v={{V}}"></script>
+</head>
+<!-- ✉️ N8M – the web client of N8-Mail (2.68): looks and works like Outlook on the web, opened directly at /n8m, /owa or a
+     domain of its own. Uses webmail.js / webmail-pim.js of the dashboard; n8m.js brings the helpers and the frame. -->
+<body data-app="n8m">
+<header class="n8m-top" id="n8mTop">
+    <button class="n8m-waffle" id="n8mWaffle" title="Apps" aria-label="Apps"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="16" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg></button>
+    <button class="n8m-navbtn" id="n8mNav" title="Folders" aria-label="Folders">☰</button>
+    <a class="n8m-brand" href="/n8m" translate="no"><img src="/static/n8logos/groupware-mini.svg?v={{V}}" alt=""><b>N8M</b><span class="n8m-sub">Groupware</span></a>
+    <label class="n8m-search" id="n8mSearchWrap"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.5 3a5.5 5.5 0 0 1 4.38 8.83l3.65 3.64a.75.75 0 0 1-1.06 1.06l-3.64-3.65A5.5 5.5 0 1 1 8.5 3Zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>
+        <input type="search" id="n8mSearch" placeholder="Search" aria-label="Search" autocomplete="off"></label>
+    <span class="grow"></span>
+    <div class="n8m-tools" id="n8mTools"></div>
+</header>
+<main class="n8m-main">
+    <div class="wm" id="wm"></div>
+</main>
+<div id="n8mSplash" class="n8m-splash" hidden>
+    <img src="/static/n8logos/groupware-logo.svg?v={{V}}" alt="N8M-Groupware" class="n8m-splash-logo">
+    <div class="n8m-splash-t" id="n8mSplashT">…</div>
+</div>
+<div id="modalRoot"></div>
+<script src="/static/n8-editor.js?v={{V}}"></script>
+<script src="/static/n8m.js?v={{V}}"></script>
+<script src="/static/webmail.js?v={{V}}"></script>
+<script src="/static/webmail-pim.js?v={{V}}"></script>
+<script src="/static/account-security.js?v={{V}}"></script>
+<script src="/static/n8m-boot.js?v={{V}}"></script>
+</body>
+</html>

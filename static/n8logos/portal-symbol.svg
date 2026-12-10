@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -90 160 170" role="img" aria-label="N8 Portal">
+  <!-- N8schicht logo set: portal, symbol only (tools/n8logos/make.py) -->
+  <defs><linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff375f"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs>
+  <rect x="-58" y="-56" width="104" height="116" rx="12" fill="#f2f6ff" stroke="#c9dcff" stroke-width="4"/>
+      <rect x="-44" y="-42" width="76" height="22" rx="4" fill="#ff375f"/>
+      <g stroke="#5a6b96" stroke-width="7" stroke-linecap="round"><line x1="-44" y1="-6" x2="32" y2="-6"/><line x1="-44" y1="12" x2="32" y2="12"/><line x1="-44" y1="30" x2="10" y2="30"/></g>
+      <rect x="46" y="-30" width="20" height="90" rx="8" fill="#9fb7e8"/>
+</svg>

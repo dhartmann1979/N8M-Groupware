@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -90 160 170" role="img" aria-label="N8 Mail">
+  <!-- N8schicht logo set: mail, symbol only (tools/n8logos/make.py) -->
+  <defs><linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64d2ff"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs>
+  <rect x="-62" y="-42" width="124" height="88" rx="14" fill="#64d2ff" stroke="#c9dcff" stroke-width="5"/>
+      <path d="M-56 -34 L0 10 L56 -34" fill="none" stroke="#0c1230" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="50" cy="-42" r="18" fill="#ff453a" stroke="#c9dcff" stroke-width="4"/>
+</svg>

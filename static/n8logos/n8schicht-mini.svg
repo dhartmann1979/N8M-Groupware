@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Die N8schicht">
+  <!-- N8schicht logo set: n8schicht, mini badge (tools/n8logos/make.py) -->
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14204a"/><stop offset="0.55" stop-color="#0c1230"/><stop offset="1" stop-color="#251055"/></linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+    <clipPath id="b"><rect width="128" height="128" rx="30"/></clipPath></defs>
+  <rect width="128" height="128" rx="30" fill="url(#sky)"/>
+  <g clip-path="url(#b)"><rect y="114" width="128" height="14" fill="url(#pill)"/></g>
+  <path d="M24 14 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22z" fill="url(#moon)"/>
+  <g transform="translate(68 62) scale(0.62)"><path d="M-10 -62 l7 19 19 7 -19 7 -7 19 -7 -19 -19 -7 19 -7z" fill="#ffd60a"/>
+      <circle cx="10" cy="22" r="44" fill="#5ac8fa" opacity="0.25"/><circle cx="10" cy="22" r="30" fill="#0a84ff"/>
+      <path d="M-14 22 L34 22 M10 -2 L10 46" stroke="#c9dcff" stroke-width="6" stroke-linecap="round"/></g>
+</svg>
