@@ -579,6 +579,131 @@ def test_calendar_and_contacts(phone):
     assert d.path("Response", "Store", "Result", "Properties").get("GAL:EmailAddress") == "chef@example.org"
 
 
+def _series_change(sid, exceptions, with_exceptions=True):
+    """A phone's Change of the weekly series "OV-Abend" (Tuesdays 19:00 Berlin) with a list of exceptions."""
+    cmds = Node("AirSync:Commands")
+    ch = cmds.add("Change")
+    ch.add("ServerId", sid)
+    d = ch.add("ApplicationData")
+    d.add("Calendar:TimeZone", T.blob("Europe/Berlin", 2026))
+    d.add("Calendar:AllDayEvent", 0)
+    d.add("Calendar:StartTime", "20261201T180000Z")
+    d.add("Calendar:EndTime", "20261201T200000Z")
+    d.add("Calendar:Subject", "OV-Abend")
+    d.add("Calendar:Location", "Minden")
+    d.add("Calendar:Reminder", 30)
+    rec = d.add("Calendar:Recurrence")
+    rec.add("Calendar:Type", 1)
+    rec.add("Calendar:Interval", 1)
+    rec.add("Calendar:DayOfWeek", 1 << 2)
+    if with_exceptions:
+        ex = d.add("Calendar:Exceptions")
+        for x in exceptions:
+            e = ex.add("Calendar:Exception")
+            for k, v in x.items():
+                e.add(f"Calendar:{k}", v)
+    return cmds
+
+
+def test_changed_occurrence_from_phone(phone):
+    """A phone moves one evening of a series and deletes another → the webmail shows exactly that, and it syncs back."""
+    c = phone
+    c.post("/api/auth/login", json={"username": "chef", "password": PW}, headers=H)
+    ev = {"summary": "OV-Abend", "start": "2026-12-01T19:00:00+01:00", "end": "2026-12-01T21:00:00+01:00", "repeat": "weekly",
+          "reminder": 30, "location": "Minden"}
+    assert c.post("/api/mail/calendar", json={"event": ev}, headers=H).json()["ok"]
+    provision(c)
+    folder_sync(c)
+    k = sync(c, "cal", "0").get("SyncKey")
+    col = sync(c, "cal", k, body_type=1)
+    sid, k = col.path("Commands", "Add").get("ServerId"), col.get("SyncKey")
+    # 8 Dec: one hour later, elsewhere, other title · 15 Dec: cancelled
+    moved = {"ExceptionStartTime": "20261208T180000Z", "StartTime": "20261208T190000Z", "EndTime": "20261208T210000Z",
+             "Subject": "OV-Abend (verlegt)", "Location": "Porta Westfalica"}
+    col = sync(c, "cal", k, _series_change(sid, [moved, {"ExceptionStartTime": "20261215T180000Z", "Deleted": 1}]))
+    k = col.get("SyncKey")
+    assert col.find("Commands") is None                       # its own change does not come back
+
+    def december():
+        r = c.get("/api/mail/calendar", params={"start": "2026-12-01T00:00:00+00:00", "end": "2026-12-31T00:00:00+00:00"}).json()
+        return [i for i in r["items"] if i["summary"].startswith("OV-Abend")]
+
+    items = december()
+    starts = {i["start"][:16]: i for i in items}
+    assert sorted(starts) == ["2026-12-01T18:00", "2026-12-08T19:00", "2026-12-22T18:00", "2026-12-29T18:00"], sorted(starts)
+    m = starts["2026-12-08T19:00"]
+    assert m["summary"] == "OV-Abend (verlegt)" and m["location"] == "Porta Westfalica" and m["reminder"] == 30
+    assert m["instance"].startswith("2026-12-08T18:00")
+    assert starts["2026-12-22T18:00"]["summary"] == "OV-Abend" and starts["2026-12-22T18:00"]["location"] == "Minden"
+
+    # a change of the series without <Exceptions> keeps the moved evening
+    col = sync(c, "cal", k, _series_change(sid, [], with_exceptions=False))
+    k = col.get("SyncKey")
+    assert "2026-12-08T19:00" in {i["start"][:16] for i in december()}
+    # the phone takes the change back (the list no longer has it) → the evening is normal again
+    col = sync(c, "cal", k, _series_change(sid, [{"ExceptionStartTime": "20261215T180000Z", "Deleted": 1}]))
+    starts = {i["start"][:16]: i for i in december()}
+    assert "2026-12-08T18:00" in starts and "2026-12-08T19:00" not in starts and "2026-12-15T18:00" not in starts
+    assert starts["2026-12-08T18:00"]["summary"] == "OV-Abend"
+    # moved again and checked from a second phone: it gets the evening as an exception of the series
+    sync(c, "cal", col.get("SyncKey"), _series_change(sid, [moved, {"ExceptionStartTime": "20261215T180000Z", "Deleted": 1}]))
+    provision(c, dev="TESTDEV2")
+    n = Node("FolderHierarchy:FolderSync")
+    n.add("SyncKey", "0")
+    call(c, "FolderSync", n, dev="TESTDEV2")
+    s0 = Node("AirSync:Sync")
+    cl = s0.add("Collections").add("Collection")
+    cl.add("SyncKey", "0")
+    cl.add("CollectionId", "cal")
+    _, d = call(c, "Sync", s0, dev="TESTDEV2")
+    s1 = Node("AirSync:Sync")
+    cl = s1.add("Collections").add("Collection")
+    cl.add("SyncKey", d.path("Collections", "Collection").get("SyncKey"))
+    cl.add("CollectionId", "cal")
+    cl.add("GetChanges", 1)
+    _, d = call(c, "Sync", s1, dev="TESTDEV2")
+    a = d.path("Collections", "Collection", "Commands", "Add").find("ApplicationData")
+    exc = {e.get("Calendar:ExceptionStartTime"): e for e in a.find("Calendar:Exceptions").findall("Calendar:Exception")}
+    assert exc["20261215T180000Z"].get("Calendar:Deleted") == "1"
+    assert exc["20261208T180000Z"].get("Calendar:StartTime") == "20261208T190000Z"
+    assert exc["20261208T180000Z"].get("Calendar:Subject") == "OV-Abend (verlegt)"
+    # the second phone deletes the series (made in the webmail, its file name has an „@“) → gone with all its evenings
+    s2 = Node("AirSync:Sync")
+    cl = s2.add("Collections").add("Collection")
+    cl.add("SyncKey", d.path("Collections", "Collection").get("SyncKey"))
+    cl.add("CollectionId", "cal")
+    cl.add("Commands").add("Delete").add("ServerId", sid)
+    call(c, "Sync", s2, dev="TESTDEV2")
+    assert december() == []
+
+
+def test_cal_text_keeps_unknown_properties_of_an_override():
+    """Attendees and X- properties of an occurrence changed elsewhere (e.g. Thunderbird) survive a change from the phone."""
+    old = "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//x//y//EN",
+        "BEGIN:VEVENT", "UID:abc@x", "DTSTART:20261201T180000Z", "DTEND:20261201T200000Z", "RRULE:FREQ=WEEKLY;BYDAY=TU",
+        "SUMMARY:OV-Abend", "SEQUENCE:2", "END:VEVENT",
+        "BEGIN:VEVENT", "UID:abc@x", "RECURRENCE-ID;TZID=Europe/Berlin:20261208T190000", "DTSTART:20261208T190000Z",
+        "DTEND:20261208T210000Z", "SUMMARY:alt", "ATTENDEE;CN=Max:mailto:max@example.net", "X-N8-TEST:bleibt",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT5M", "END:VALARM", "END:VEVENT",
+        "BEGIN:VEVENT", "UID:abc@x", "RECURRENCE-ID:20261222T180000Z", "DTSTART:20261222T170000Z",
+        "DTEND:20261222T190000Z", "SUMMARY:fällt weg", "END:VEVENT",
+        "END:VCALENDAR", ""])
+    d = _series_change("1", [{"ExceptionStartTime": "20261208T180000Z", "StartTime": "20261208T193000Z",
+                              "EndTime": "20261208T213000Z", "Subject": "neu"}]).path("Change", "ApplicationData")
+    text, uid = E.cal_text(d, old, ("chef@example.org", "Chef"), "Europe/Berlin")
+    assert uid == "abc@x"
+    import vobject
+    evs = [x for x in vobject.readOne(text).getChildren() if x.name == "VEVENT"]
+    assert len(evs) == 2
+    ov = next(x for x in evs if hasattr(x, "recurrence_id"))
+    assert str(ov.summary.value) == "neu" and str(ov.location.value) == "Minden"
+    assert ov.dtstart.value.strftime("%H%M") == "1930" and str(ov.attendee.value) == "mailto:max@example.net"
+    assert ov.contents["x-n8-test"][0].value == "bleibt"
+    assert [str(a.trigger.value) for a in ov.contents["valarm"]] == ["-1 day, 23:30:00"]     # the series' reminder
+    assert int(ov.sequence.value) == 3
+
+
 def test_meeting_request_and_response(phone):
     c = phone
     from n8m import dav as D

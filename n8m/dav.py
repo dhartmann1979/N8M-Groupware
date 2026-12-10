@@ -189,18 +189,33 @@ class Dav:
     def events(self, user: str, start: dt.datetime, end: dt.datetime) -> List[Dict[str, Any]]:
         """Every event (and every repetition) between start and end (aware datetimes)."""
         out = []
-        for ev in self._vevents(user):
+        evs = self._vevents(user)
+        # Changed single occurrences of a series (VEVENT with RECURRENCE-ID, e.g. moved on the phone) replace that occurrence.
+        moved: Dict[str, set] = {}
+        for ev in evs:
+            if hasattr(ev, "recurrence_id") and hasattr(ev, "uid"):
+                try:
+                    moved.setdefault(str(ev.uid.value), set()).add(_aware(ev.recurrence_id.value))
+                except Exception:  # noqa: BLE001
+                    continue
+        for ev in evs:
             try:
                 base = event_json(ev)
             except Exception:  # noqa: BLE001
                 continue
+            if hasattr(ev, "recurrence_id"):
+                base["instance"] = _aware(ev.recurrence_id.value).isoformat()
+                base["repeat"] = ""
             s0, e0 = _aware(ev.dtstart.value), _aware(ev.dtend.value) if hasattr(ev, "dtend") else None
             dur = (e0 - s0) if e0 else (dt.timedelta(days=1) if base["allday"] else dt.timedelta(hours=1))
             if hasattr(ev, "rrule"):
                 try:
                     rs = ev.getrruleset(addRDate=True)
+                    skip = moved.get(base["uid"], set())
                     for occ in rs.between(_naive_like(start, ev.dtstart.value) - dur, _naive_like(end, ev.dtstart.value), inc=True):
                         o = _aware(occ)
+                        if o in skip:
+                            continue
                         out.append({**base, "start": o.isoformat(), "end": (o + dur).isoformat(), "instance": o.isoformat()})
                 except Exception:  # noqa: BLE001
                     out.append(base)
@@ -209,10 +224,9 @@ class Dav:
         return sorted(out, key=lambda x: x["start"])
 
     def event(self, user: str, uid: str) -> Optional[Dict[str, Any]]:
-        for ev in self._vevents(user):
-            if str(ev.uid.value) == uid:
-                return event_json(ev)
-        return None
+        evs = [ev for ev in self._vevents(user) if str(ev.uid.value) == uid]
+        ev = next((x for x in evs if not hasattr(x, "recurrence_id")), evs[0] if evs else None)
+        return event_json(ev) if ev is not None else None
 
     def event_save(self, user: str, d: Dict[str, Any], organizer: Tuple[str, str]) -> Tuple[Dict[str, Any], str]:
         """Create or change an event. Returns (event, VCALENDAR text without METHOD) – the caller sends the invitations."""
