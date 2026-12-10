@@ -15,6 +15,9 @@ Format: neueste Version zuerst. Die Versionsnummer steht in `n8m/__init__.py`.
 - Termine, die im Web-Client N8M angelegt wurden, ließen sich am Handy nicht ändern oder löschen (Radicale antwortete
   `409 no-uid-conflict`).
 
+### 📦 Veröffentlichung
+- Erste Version auf dem Zweig **`main`** – von dort kommen *Update jetzt*, die Pakete und die N8-Paketquelle.
+
 ## 1.0.0 – 2026-12-10
 
 ### ✉️ N8M-Groupware – die Groupware der N8schicht als eigenes System
