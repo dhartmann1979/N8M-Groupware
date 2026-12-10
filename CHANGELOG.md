@@ -2,6 +2,19 @@
 
 Format: neueste Version zuerst. Die Versionsnummer steht in `n8m/__init__.py`.
 
+## 1.0.1 – 2026-12-10
+
+### 📱 ActiveSync: geänderte Einzeltermine einer Serie vom Handy
+- Verschiebt oder ändert das Handy **einen einzelnen Termin einer Serie** (andere Zeit, anderer Titel oder Ort, andere Erinnerung),
+  wird das jetzt übernommen – bisher kamen nur gelöschte Einzeltermine an. Was das Handy nicht mitschickt, kommt von der Serie;
+  Teilnehmer und andere Angaben, die z. B. Thunderbird an dem Termin gesetzt hat, bleiben erhalten.
+- Der **Web-Client N8M** zeigt einen geänderten Einzeltermin an seinem neuen Platz statt zusätzlich zum ursprünglichen.
+- Andere Handys bekommen die Änderung als Ausnahme der Serie.
+
+### 🐞 Behoben
+- Termine, die im Web-Client N8M angelegt wurden, ließen sich am Handy nicht ändern oder löschen (Radicale antwortete
+  `409 no-uid-conflict`).
+
 ## 1.0.0 – 2026-12-10
 
 ### ✉️ N8M-Groupware – die Groupware der N8schicht als eigenes System
